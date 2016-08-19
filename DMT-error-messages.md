@@ -1,5 +1,19 @@
 Note: specific DMT errors are logged in `<export_file>.csv.Errors.txt`.
 
+### Part
+
+Validation in the part export module should catch most input that would cause errors (fields being set inconsistent with the part type, empty required fields, etc.). The DMT error to note is for an existing record - currently it's assumed that if the DMT exits with a non-zero return code this is the one that's thrown, but parsing the errors file to double-check would be safer!
+
+The other steps involved in part export (Part Revision and Part Plant) are less complex, and don't get processed at all if the base part fails. It works that way on the assumption that the part has already been entered into the system (and updates are to be done in Epicor ERP itself, not via DMT), but they probably should abort on general errors as well (current behavior).
+
+Part plant throws an error every time, even with correct data. Running the CSV through the DMT manually with only "Add New" checked yields the "software license" error, while Add and Update goes through fine. The error occurs both ways on the command line. Despite this, the record appears to process fine!
+
+Data:
+- Record already present
+  - `2016-08-19T15:26:31	 WP-AW-606 WP-AW-606  Table: Part Msg: Part Number already exists.`
+- Part plant mystery error
+  - `2016-08-19T14:51:43	 PartNum WP-AW-606 Plant MfgSys WP-AW-606 MfgSys  Table:  Msg: Your software license does not allow this feature.`
+
 ### Bill of materials
 
 The primary key for the BOM table is compound, but the only variable elements here are `PartNum` and `RevisionNum`. So while the "Record not available" message looks ambiguous, in testing it will only appear when the primary key either isn't complete (missing revision number, say), or the record isn't already in the inventory table. The error itself doesn't narrow it down, so we'll have to do process of elimination to find the root cause of the error. First off, the easiest check: there should be 3 fields before the actual error message starting with "Table..." - the part number, the revision number, and the material part number. The first two are tied to this error - if either is missing, we can display a message to have the user run through the corresponding module, Species Setup to create the part number, and maybe just editing the iProperty to quickly add the revision (though this wouldn't be subject to validation...).
