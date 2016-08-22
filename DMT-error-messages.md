@@ -20,7 +20,7 @@ The primary key for the BOM table is compound, but the only variable elements he
 
 If the primary key fields are good, next up is the material part number - this has a unique error, though we can only narrow down the cause now that we've isolated part number/revision number as throwing an entirely different error. After all, the parts and materials all reside in the same underlying table! The user just needs to run the Inventory Export on the material before attempting the BOM export again.
 
-The DMT will log another unique error if the BOM already exists in the database - as per project requirements, the DMT is run with `-Add` and not `-Update`. This one is safe to ignore though - just notify the user that the BOM is already present in Epicor ERP and any changes must be made there.
+The DMT will log another unique error if the row in the BOM already exists in the database - as per project requirements, the DMT is run with `-Add` and not `-Update`. This one is tricky to handle - since Epicor imports CSVs row-by-row, it will log errors on rows that are already present before proceeding to the next. A row cannot be *updated* in Epicor with this module, but a BOM that's already been (perhaps accidentally) imported can still be *added to*. Furthermore, this error doesn't actually inspect the material ID, so it really only logs when an entry already exists for the given primary key fields.
 
 These errors should be the same at the part and assembly and part levels - the way the fields are handled is the same. However! The CSVs generated for assemblies may contain multiple parts. Sometimes they may have the same error, like when the assembly itself hasn't been entered into inventory (or it has no revision number). Each line does need to be parsed individually though: one child part may process fine, but the second might reference a part that isn't in inventory!
 
@@ -35,5 +35,5 @@ Data:
   - `2016-08-19T14:52:26	 WP-AW-606  MT-DX-561  Table: PartRev Msg: Record not available.`
 - Part and material not entered in inventory, revision number not specified
   - `2016-08-19T14:40:44	 WP-AW-606  MT-DX-561  Table: PartRev Msg: Record not available.`
-- Record already present
+- PartNum/RevisionNum/MtlSeq combination has already been used (usually when that row has already been exported)
   - `2016-08-19T14:35:44	 WP-SK-484 78 ML-KR-724  Column 'Company, GroupID, PartNum, RevisionNum, AltMethod, MtlSeq' is constrained to be unique.  Value 'BBN, DMT, WP-SK-484, 78, , 10' is already present.`
