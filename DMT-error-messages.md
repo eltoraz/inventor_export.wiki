@@ -8,6 +8,8 @@ The other steps involved in part export (Part Revision and Part Plant) are less 
 
 Part plant throws an error every time, even with correct data. Running the CSV through the DMT manually with only "Add New" checked yields the "software license" error, while Add and Update goes through fine. The error occurs both ways on the command line. Despite this, the record appears to process fine!
 
+DMT does not raise an error on part revision when the username specified as the approving engineer doesn't refer to a user in Epicor ERP.
+
 Data:
 - Record already present
   - `2016-08-19T15:26:31	 WP-AW-606 WP-AW-606  Table: Part Msg: Part Number already exists.`
